@@ -1,13 +1,28 @@
 -- Criadores (id 1 e 2)
-INSERT INTO tb_user (name, email, password) VALUES ('Ana Souza', 'ana.souza@email.com', '123456');
-INSERT INTO tb_user (name, email, password) VALUES ('Bruno Lima', 'bruno.lima@email.com', '123456');
+INSERT INTO tb_user (name, email, password) VALUES ('Ana Souza', 'ana.souza@email.com', '$2a$10$603bzmMGRjA7XPwUduAIsuvmSRHHz/6PgB6keUrKsiAlxDxJ.kLOW');
+INSERT INTO tb_user (name, email, password) VALUES ('Bruno Lima', 'bruno.lima@email.com', '$2a$10$603bzmMGRjA7XPwUduAIsuvmSRHHz/6PgB6keUrKsiAlxDxJ.kLOW');
 
 -- Responsáveis (id 3 a 7)
-INSERT INTO tb_user (name, email, password) VALUES ('Carla Mendes', 'carla.mendes@email.com', '123456');
-INSERT INTO tb_user (name, email, password) VALUES ('Diego Rocha', 'diego.rocha@email.com', '123456');
-INSERT INTO tb_user (name, email, password) VALUES ('Elisa Martins', 'elisa.martins@email.com', '123456');
-INSERT INTO tb_user (name, email, password) VALUES ('Felipe Alves', 'felipe.alves@email.com', '123456');
-INSERT INTO tb_user (name, email, password) VALUES ('Gabriela Costa', 'gabriela.costa@email.com', '123456');
+INSERT INTO tb_user (name, email, password) VALUES ('Carla Mendes', 'carla.mendes@email.com', '$2a$10$603bzmMGRjA7XPwUduAIsuvmSRHHz/6PgB6keUrKsiAlxDxJ.kLOW');
+INSERT INTO tb_user (name, email, password) VALUES ('Diego Rocha', 'diego.rocha@email.com', '$2a$10$603bzmMGRjA7XPwUduAIsuvmSRHHz/6PgB6keUrKsiAlxDxJ.kLOW');
+INSERT INTO tb_user (name, email, password) VALUES ('Elisa Martins', 'elisa.martins@email.com', '$2a$10$603bzmMGRjA7XPwUduAIsuvmSRHHz/6PgB6keUrKsiAlxDxJ.kLOW');
+INSERT INTO tb_user (name, email, password) VALUES ('Felipe Alves', 'felipe.alves@email.com', '$2a$10$603bzmMGRjA7XPwUduAIsuvmSRHHz/6PgB6keUrKsiAlxDxJ.kLOW');
+INSERT INTO tb_user (name, email, password) VALUES ('Gabriela Costa', 'gabriela.costa@email.com', '$2a$10$603bzmMGRjA7XPwUduAIsuvmSRHHz/6PgB6keUrKsiAlxDxJ.kLOW');
+
+-- Roles
+INSERT INTO tb_role (authority) VALUES ('ROLE_USER');
+INSERT INTO tb_role (authority) VALUES ('ROLE_ADMIN');
+
+-- User e Roles
+INSERT INTO tb_user_role (user_id, role_id) VALUES (1, 1);
+INSERT INTO tb_user_role (user_id, role_id) VALUES (1, 2);
+INSERT INTO tb_user_role (user_id, role_id) VALUES (2, 1);
+INSERT INTO tb_user_role (user_id, role_id) VALUES (2, 2);
+INSERT INTO tb_user_role (user_id, role_id) VALUES (3, 1);
+INSERT INTO tb_user_role (user_id, role_id) VALUES (4, 1);
+INSERT INTO tb_user_role (user_id, role_id) VALUES (5, 1);
+INSERT INTO tb_user_role (user_id, role_id) VALUES (6, 1);
+INSERT INTO tb_user_role (user_id, role_id) VALUES (7, 1);
 
 -- Tasks
 INSERT INTO tb_task (name, description, status, responsible_id, creator_id, estimated_hours, registration_date, update_date) VALUES ('Configurar ambiente', 'Configurar o ambiente de desenvolvimento e o repositório do projeto', 'COMPLETED', 3, 1, 4, TIMESTAMP WITH TIME ZONE '2026-11-02 09:00:00Z', TIMESTAMP WITH TIME ZONE '2026-11-03 17:00:00Z');
