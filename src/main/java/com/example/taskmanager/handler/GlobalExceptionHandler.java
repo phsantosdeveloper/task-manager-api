@@ -31,7 +31,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DuplicateTaskException.class)
     public ResponseEntity<CustomError> duplicateTask(DuplicateTaskException e, HttpServletRequest request) {
-        String error = "Duplicate taks";
+        String error = "Duplicate task";
         HttpStatus status = HttpStatus.CONFLICT;
 
         CustomError err = new CustomError(Instant.now(), status.value(), error, e.getMessage(), request.getRequestURI());
@@ -40,7 +40,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidStatusException.class)
-    public ResponseEntity<CustomError> InvalidStatus(InvalidStatusException e, HttpServletRequest request) {
+    public ResponseEntity<CustomError> invalidStatus(InvalidStatusException e, HttpServletRequest request) {
         String error = "Invalid status";
         HttpStatus status = HttpStatus.CONFLICT;
 

@@ -3,11 +3,11 @@ package com.example.taskmanager.services;
 import com.example.taskmanager.dtos.TaskMinDTO;
 import com.example.taskmanager.dtos.TaskRequestDTO;
 import com.example.taskmanager.dtos.TaskResponseDTO;
-import com.example.taskmanager.dtos.TaskUpdateDTO;
 import com.example.taskmanager.entities.Task;
 import com.example.taskmanager.entities.User;
 import com.example.taskmanager.entities.enums.TaskStatus;
 import com.example.taskmanager.exceptions.DuplicateTaskException;
+import com.example.taskmanager.exceptions.ForbiddenException;
 import com.example.taskmanager.exceptions.InvalidStatusException;
 import com.example.taskmanager.exceptions.ResourceNotFoundException;
 import com.example.taskmanager.repositories.TaskRepository;
@@ -22,10 +22,14 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+    private final AuthService authService;
+    private final UserService userService;
 
-    public TaskService(TaskRepository taskRepository, UserRepository userRepository) {
+    public TaskService(TaskRepository taskRepository, UserRepository userRepository, AuthService authService, UserService userService) {
         this.taskRepository = taskRepository;
         this.userRepository = userRepository;
+        this.authService = authService;
+        this.userService = userService;
     }
 
     @Transactional(readOnly = true)
@@ -43,13 +47,21 @@ public class TaskService {
     @Transactional(readOnly = true)
     public TaskResponseDTO findById(Long id) {
         Task task = searchTask(id);
+        authService.validateSelfOrAdmin(task.getResponsible().getId());
         return new TaskResponseDTO(task);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TaskResponseDTO> findByMyTasks(Pageable pageable) {
+        User me = userService.authenticated();
+        Page<Task> tasks = taskRepository.findByResponsibleId(me.getId(), pageable);
+        return tasks.map(TaskResponseDTO::new);
     }
 
     @Transactional
     public TaskResponseDTO insert(TaskRequestDTO request) {
         User responsible = searchUser(request.responsibleId());
-        User creator = searchUser(request.creatorId());
+        User creator = userService.authenticated();
 
         validateDuplication(request.name(), request.description());
 
@@ -61,7 +73,7 @@ public class TaskService {
     }
 
     @Transactional
-    public TaskResponseDTO update(Long id, TaskUpdateDTO request) {
+    public TaskResponseDTO update(Long id, TaskRequestDTO request) {
         Task currentTask = searchTask(id);
 
         if(currentTask.getStatus() == TaskStatus.COMPLETED) {
@@ -78,12 +90,18 @@ public class TaskService {
     @Transactional
     public TaskResponseDTO startProgress(Long id) {
         Task task = searchTask(id);
+        authService.validateSelfOrAdmin(task.getResponsible().getId());
+
+        User me = userService.authenticated();
 
         if(task.getStatus() == TaskStatus.COMPLETED) {
             throw new InvalidStatusException("It is not possible to start a task that has already been completed");
         }
         if(task.getStatus() == TaskStatus.IN_PROGRESS) {
             throw new InvalidStatusException("The task is already in progress");
+        }
+        if(task.getStatus() == TaskStatus.BLOCKED && !me.hasRole("ROLE_ADMIN")) {
+            throw new ForbiddenException("Only an admin can unblock a task");
         }
 
         task.setStatus(TaskStatus.IN_PROGRESS);
@@ -110,6 +128,7 @@ public class TaskService {
     @Transactional
     public TaskResponseDTO conclude(Long id) {
         Task task = searchTask(id);
+        authService.validateSelfOrAdmin(task.getResponsible().getId());
 
         if(task.getStatus() == TaskStatus.COMPLETED) {
             throw new InvalidStatusException("The task is already completed");
@@ -134,7 +153,7 @@ public class TaskService {
         taskRepository.delete(task);
     }
 
-    private void copyDtoToEntity(Task currentTask, TaskUpdateDTO request) {
+    private void copyDtoToEntity(Task currentTask, TaskRequestDTO request) {
         currentTask.setName(request.name());
         currentTask.setDescription(request.description());
         currentTask.setResponsible(searchUser(request.responsibleId()));

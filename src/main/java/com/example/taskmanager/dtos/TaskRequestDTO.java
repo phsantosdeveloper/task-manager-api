@@ -18,9 +18,6 @@ public record TaskRequestDTO(
         @NotNull(message = "The person in charge's ID is mandatory")
         Long responsibleId,
 
-        @NotNull(message = "Creator ID is mandatory")
-        Long creatorId,
-
         @NotNull(message = "Estimated hours is required")
         @Positive(message = "Estimated hours must be positive")
         Integer estimatedHours

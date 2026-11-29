@@ -24,4 +24,7 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     @EntityGraph(attributePaths = {"responsible", "creator"})
     Page<Task> findByNameContainingIgnoreCase(String name, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"responsible", "creator"})
+    Page<Task> findByResponsibleId(Long responsibleId, Pageable pageable);
 }
