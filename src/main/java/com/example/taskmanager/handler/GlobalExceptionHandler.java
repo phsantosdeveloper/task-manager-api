@@ -3,6 +3,7 @@ package com.example.taskmanager.handler;
 import com.example.taskmanager.dtos.CustomError;
 import com.example.taskmanager.dtos.ValidationError;
 import com.example.taskmanager.exceptions.DuplicateTaskException;
+import com.example.taskmanager.exceptions.ForbiddenException;
 import com.example.taskmanager.exceptions.InvalidStatusException;
 import com.example.taskmanager.exceptions.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -59,6 +60,16 @@ public class GlobalExceptionHandler {
         for(FieldError f : e.getBindingResult().getFieldErrors()) {
             err.addError(f.getField(), f.getDefaultMessage());
         }
+
+        return ResponseEntity.status(status).body(err);
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<CustomError> forbidden(ForbiddenException e, HttpServletRequest request) {
+        String error = "Forbidden";
+        HttpStatus status = HttpStatus.FORBIDDEN;
+
+        CustomError err = new CustomError(Instant.now(), status.value(), error, e.getMessage(), request.getRequestURI());
 
         return ResponseEntity.status(status).body(err);
     }
